@@ -8,7 +8,9 @@ import org.springframework.http.HttpStatus;
 @RequiredArgsConstructor
 public enum MedicalClinicError {
     PATIENT_ALREADY_EXIST(HttpStatus.CONFLICT),
-    PATIENT_NOT_FOUND(HttpStatus.NOT_FOUND);
+    PATIENT_NOT_FOUND(HttpStatus.NOT_FOUND),
+    ACCOUNT_ALREADY_EXIST(HttpStatus.CONFLICT),
+    ACCOUNT_NOT_FOUND(HttpStatus.NOT_FOUND);
 
     private final HttpStatus status;
 }

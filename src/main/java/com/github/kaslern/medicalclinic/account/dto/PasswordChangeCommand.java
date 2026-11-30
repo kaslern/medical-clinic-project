@@ -1,4 +1,4 @@
-package com.github.kaslern.medicalclinic.patient.dto;
+package com.github.kaslern.medicalclinic.account.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

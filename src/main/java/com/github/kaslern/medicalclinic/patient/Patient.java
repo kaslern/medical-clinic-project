@@ -1,5 +1,6 @@
 package com.github.kaslern.medicalclinic.patient;
 
+import com.github.kaslern.medicalclinic.account.UserAccount;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -10,7 +11,7 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "patients")
-@ToString(exclude = {"password", "idCardNo"})
+@ToString(exclude = {"idCardNo"})
 
 public class Patient {
 
@@ -18,11 +19,10 @@ public class Patient {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Setter
-    @Column(nullable = false, unique = true)
-    private String email;
-    @Column(nullable = false)
-    private String password;
+    @OneToOne
+    @JoinColumn(name = "account_id", nullable = false, unique = true)
+    private UserAccount userAccount;
+
     @Column(nullable = false, unique = true)
     @Setter
     private String idCardNo;
@@ -40,29 +40,15 @@ public class Patient {
     private LocalDate birthday;
 
     @Builder
-    public Patient(String email, String password, String idCardNo, String firstName, String lastName,
+
+    public Patient(UserAccount userAccount, String idCardNo, String firstName, String lastName,
                    String phoneNumber, LocalDate birthday) {
-        validatePassword(password);
-        this.email = email;
-        this.password = password;
+        this.userAccount = userAccount;
         this.idCardNo = idCardNo;
         this.firstName = firstName;
         this.lastName = lastName;
         this.phoneNumber = phoneNumber;
         this.birthday = birthday;
     }
-
-    public void changePassword(String newPassword) {
-        validatePassword(newPassword);
-        this.password = newPassword;
-    }
-
-    private static void validatePassword(String password) {
-        if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("Password can not be null or empty");
-        }
-        if (password.length() < 6) {
-            throw new IllegalArgumentException("Password must have at least 6 characters");
-        }
-    }
 }
+

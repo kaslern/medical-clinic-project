@@ -1,6 +1,6 @@
 package com.github.kaslern.medicalclinic.patient;
 
-import com.github.kaslern.medicalclinic.patient.dto.PasswordChangeCommand;
+import com.github.kaslern.medicalclinic.account.dto.PasswordChangeCommand;
 import com.github.kaslern.medicalclinic.patient.dto.PatientCreateCommand;
 import com.github.kaslern.medicalclinic.patient.dto.PatientUpdateCommand;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,6 +20,7 @@ import com.github.kaslern.medicalclinic.patient.dto.PatientDto;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @Tag(name = "Patients", description = "Patient catalog: add, remove, browse or change patients")
 @Slf4j
@@ -76,29 +77,13 @@ public class PatientController {
         return patientService.update(email, command);
     }
 
-    @Operation(summary = "Change patient password")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Password changed"),
-            @ApiResponse(responseCode = "400", description = "Password too short, empty or null",
-                    content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "No patient with this email",
-                    content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    @PatchMapping("/{email}/password")
-    public PatientDto changePassword(@PathVariable String email,
-                                                     @Valid @RequestBody PasswordChangeCommand command) {
-        log.info("Request: {}", command);
-        return patientService.changePassword(email, command);
-
-    }
-
     @Operation(summary = "Remove patient")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Patient removed or never existed"),
     })
-    @DeleteMapping("/{email}")
+    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteByEmail(@PathVariable String email) {
-        patientService.deleteByEmail(email);
+    public void deleteByEmail(@PathVariable UUID id) {
+        patientService.deleteById(id);
     }
 }
