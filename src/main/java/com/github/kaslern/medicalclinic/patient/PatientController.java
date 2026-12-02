@@ -83,7 +83,7 @@ public class PatientController {
     })
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteByEmail(@PathVariable UUID id) {
+    public void deleteById(@PathVariable UUID id) {
         patientService.deleteById(id);
     }
 }

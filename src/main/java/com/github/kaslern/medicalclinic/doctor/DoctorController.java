@@ -4,6 +4,7 @@ import com.github.kaslern.medicalclinic.doctor.dto.DoctorCreateCommand;
 import com.github.kaslern.medicalclinic.doctor.dto.DoctorDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,4 +34,8 @@ public class DoctorController {
     public DoctorDto findById(@PathVariable UUID id) {
         return doctorService.findById(id);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(@PathVariable UUID id) {doctorService.deleteById(id);}
 }

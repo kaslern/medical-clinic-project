@@ -8,11 +8,14 @@ import com.github.kaslern.medicalclinic.doctor.dto.DoctorDto;
 import com.github.kaslern.medicalclinic.doctor.dto.DoctorMapper;
 import com.github.kaslern.medicalclinic.exception.MedicalClinicError;
 import com.github.kaslern.medicalclinic.exception.MedicalClinicException;
+import com.github.kaslern.medicalclinic.facility.Facility;
+import com.github.kaslern.medicalclinic.facility.FacilityRepository;
 import com.github.kaslern.medicalclinic.specialization.Specialization;
 import com.github.kaslern.medicalclinic.specialization.SpecializationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,6 +27,7 @@ public class DoctorService {
     private final DoctorMapper doctorMapper;
     private final UserAccountRepository userAccountRepository;
     private final SpecializationRepository specializationRepository;
+    private final FacilityRepository facilityRepository;
 
     public DoctorDto addDoctor(DoctorCreateCommand command) {
         if (userAccountRepository.existsByEmail(command.email())) {
@@ -35,8 +39,7 @@ public class DoctorService {
             throw new MedicalClinicException(MedicalClinicError.SPECIALIZATION_NOT_FOUND, "Specialization not found");
         }
         UserAccount account = new UserAccount(command.email(), command.password(), Role.DOCTOR);
-        UserAccount savedAccount = userAccountRepository.save(account);
-        Doctor doctor = doctorMapper.toEntity(command, savedAccount);
+        Doctor doctor = doctorMapper.toEntity(command, account);
         for (Specialization s : specializations) {
             doctor.addSpecialization(s);
         }
@@ -56,5 +59,17 @@ public class DoctorService {
                 .orElseThrow(() -> new MedicalClinicException(
                         MedicalClinicError.DOCTOR_NOT_FOUND,
                         "Doctor with id " + id + " not found"));
+    }
+
+    public void deleteById(UUID id) {
+        Doctor doctor = doctorRepository.findById(id)
+                .orElseThrow(() -> new MedicalClinicException(
+                        MedicalClinicError.DOCTOR_NOT_FOUND,
+                        "Doctor not found"));
+        for (Facility facility : new HashSet<>(doctor.getFacilities())) {
+            facility.removeDoctor(doctor);
+            facilityRepository.save(facility);
+        }
+        doctorRepository.delete(doctor);
     }
 }

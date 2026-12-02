@@ -29,8 +29,7 @@ public class PatientService {
         }
         UserAccount account = new UserAccount(
                 command.email(), command.password(), Role.PATIENT);
-        UserAccount savedAccount = userAccountRepository.save(account);
-        Patient patient = patientMapper.toEntity(command, savedAccount);
+        Patient patient = patientMapper.toEntity(command, account);
         Patient savedPatient = patientRepository.save(patient);
         return patientMapper.toDto(savedPatient);
     }
@@ -60,9 +59,7 @@ public class PatientService {
     public void deleteById(UUID id) {
         patientRepository.findById(id)
                 .ifPresent(patient -> {
-                    UUID accountId = patient.getUserAccount().getId();
                     patientRepository.deleteById(id);
-                    userAccountRepository.deleteById(accountId);
                 });
     }
 }
