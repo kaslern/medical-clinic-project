@@ -15,7 +15,11 @@ public enum MedicalClinicError {
     SPECIALIZATION_NOT_FOUND(HttpStatus.NOT_FOUND),
     FACILITY_ALREADY_EXISTS(HttpStatus.CONFLICT),
     FACILITY_NOT_FOUND(HttpStatus.NOT_FOUND),
-    DOCTOR_NOT_FOUND(HttpStatus.NOT_FOUND);
+    DOCTOR_NOT_FOUND(HttpStatus.NOT_FOUND),
+    INVALID_VISIT_TIME(HttpStatus.CONFLICT),
+    VISIT_TIME_OVERLAP(HttpStatus.CONFLICT),
+    VISIT_NOT_FOUND(HttpStatus.NOT_FOUND),
+    VISIT_ALREADY_BOOKED(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 }
