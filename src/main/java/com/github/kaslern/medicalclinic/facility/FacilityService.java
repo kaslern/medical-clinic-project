@@ -10,6 +10,7 @@ import com.github.kaslern.medicalclinic.facility.dto.FacilityDto;
 import com.github.kaslern.medicalclinic.facility.dto.FacilityMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -22,6 +23,7 @@ public class FacilityService {
     private final FacilityMapper facilityMapper;
     private final DoctorRepository doctorRepository;
 
+    @Transactional
     public FacilityDto create(FacilityCreateCommand command) {
         if (facilityRepository.existsByName(command.name())) {
             throw new MedicalClinicException(MedicalClinicError.FACILITY_ALREADY_EXISTS, "Facility already exists");
@@ -32,12 +34,14 @@ public class FacilityService {
         return dto;
     }
 
+    @Transactional(readOnly = true)
     public List<FacilityDto> findAll() {
         return facilityRepository.findAll().stream()
                 .map(facilityMapper::toDto)
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public FacilityDto findById(Long id) {
         return facilityRepository.findById(id)
                 .map(facilityMapper::toDto)
@@ -45,6 +49,7 @@ public class FacilityService {
                         "Facility with id " + id + " not found"));
     }
 
+    @Transactional
     public void assignDoctor(Long facilityId, UUID doctorId) {
         Facility facility = facilityRepository.findById(facilityId)
                 .orElseThrow(() -> new MedicalClinicException(MedicalClinicError.FACILITY_NOT_FOUND,
@@ -55,6 +60,5 @@ public class FacilityService {
                 "Doctor with id " + doctorId + " not found"));
 
         facility.addDoctor(doctor);
-        facilityRepository.save(facility);
     }
 }

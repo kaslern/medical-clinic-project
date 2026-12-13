@@ -12,8 +12,15 @@ public interface VisitRepository extends JpaRepository<Visit, Long> {
 
     List<Visit> findAllByPatientIsNullAndStartTimeGreaterThanEqual(LocalDateTime now);
 
-    boolean existsByEndTimeGreaterThanAndStartTimeLessThan(
+    boolean existsByEndTimeGreaterThanAndStartTimeLessThanAndDoctorId(
             LocalDateTime startTime,
-            LocalDateTime endTime
+            LocalDateTime endTime,
+            UUID doctorId
+    );
+
+    List<Visit> findAllByDoctorIdAndStartTimeGreaterThanEqualAndStartTimeLessThanOrderByStartTimeAsc(
+            UUID doctorId,
+            LocalDateTime from,
+            LocalDateTime to
     );
 }

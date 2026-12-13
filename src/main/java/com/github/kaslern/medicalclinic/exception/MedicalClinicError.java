@@ -19,7 +19,8 @@ public enum MedicalClinicError {
     INVALID_VISIT_TIME(HttpStatus.CONFLICT),
     VISIT_TIME_OVERLAP(HttpStatus.CONFLICT),
     VISIT_NOT_FOUND(HttpStatus.NOT_FOUND),
-    VISIT_ALREADY_BOOKED(HttpStatus.CONFLICT);
+    VISIT_ALREADY_BOOKED(HttpStatus.CONFLICT),
+    WRONG_DOCTOR_ID(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 }

@@ -5,6 +5,7 @@ import com.github.kaslern.medicalclinic.exception.MedicalClinicError;
 import com.github.kaslern.medicalclinic.exception.MedicalClinicException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -15,6 +16,7 @@ public class UserAccountService {
     private final UserAccountRepository userAccountRepository;
     private final UserAccountMapper userAccountMapper;
 
+    @Transactional
     public UserAccountDto createAccount(UserAccountCreateCommand command) {
         if (userAccountRepository.existsByEmail(command.email())) {
             throw new MedicalClinicException(MedicalClinicError.ACCOUNT_ALREADY_EXIST, "Account already exists");
@@ -25,12 +27,14 @@ public class UserAccountService {
         return dto;
     }
 
+    @Transactional(readOnly = true)
     public List<UserAccountDto> findAll() {
         return userAccountRepository.findAll().stream()
                 .map(userAccountMapper::toDto)
                 .toList();
     }
 
+    @Transactional
     public UserAccountDto changePassword(UUID id,
                                          PasswordChangeCommand command) {
         UserAccount existingAccount = userAccountRepository.findById(id)
@@ -39,10 +43,10 @@ public class UserAccountService {
                         "Account with id " + id + " not found"));
 
         existingAccount.changePassword(command.password());
-        UserAccount savedAccount = userAccountRepository.save(existingAccount);
-        return userAccountMapper.toDto(savedAccount);
+        return userAccountMapper.toDto(existingAccount);
     }
 
+    @Transactional(readOnly = true)
     public UserAccountDto findById(UUID id) {
         return userAccountRepository.findById(id)
                 .map(userAccountMapper::toDto)
@@ -51,6 +55,7 @@ public class UserAccountService {
                         "Account with id " + id + " not found"));
     }
 
+    @Transactional
     public UserAccountDto updateAccount(UUID id, UserAccountUpdateCommand command) {
         UserAccount existingAccount = userAccountRepository.findById(id)
                 .orElseThrow(() -> new MedicalClinicException(
@@ -62,9 +67,9 @@ public class UserAccountService {
                     "Email already exists");
         }
         existingAccount.setEmail(command.email());
-        UserAccount savedAccount = userAccountRepository.save(existingAccount);
-        return userAccountMapper.toDto(savedAccount);
+        return userAccountMapper.toDto(existingAccount);
     }
 
+    @Transactional
     public void deleteById(UUID id) {userAccountRepository.deleteById(id);}
 }

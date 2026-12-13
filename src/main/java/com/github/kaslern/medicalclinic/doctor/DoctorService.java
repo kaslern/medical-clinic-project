@@ -14,6 +14,7 @@ import com.github.kaslern.medicalclinic.specialization.Specialization;
 import com.github.kaslern.medicalclinic.specialization.SpecializationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
@@ -29,6 +30,7 @@ public class DoctorService {
     private final SpecializationRepository specializationRepository;
     private final FacilityRepository facilityRepository;
 
+    @Transactional
     public DoctorDto addDoctor(DoctorCreateCommand command) {
         if (userAccountRepository.existsByEmail(command.email())) {
             throw new MedicalClinicException(MedicalClinicError.ACCOUNT_ALREADY_EXIST, "Account already exist");
@@ -47,12 +49,14 @@ public class DoctorService {
         return doctorMapper.toDto(savedDoctor);
     }
 
+    @Transactional(readOnly = true)
     public List<DoctorDto> findAll() {
         return doctorRepository.findAll().stream()
                 .map(doctorMapper::toDto)
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public DoctorDto findById(UUID id) {
         return doctorRepository.findById(id)
                 .map(doctorMapper::toDto)
@@ -60,7 +64,7 @@ public class DoctorService {
                         MedicalClinicError.DOCTOR_NOT_FOUND,
                         "Doctor with id " + id + " not found"));
     }
-
+    @Transactional
     public void deleteById(UUID id) {
         Doctor doctor = doctorRepository.findById(id)
                 .orElseThrow(() -> new MedicalClinicException(
@@ -68,7 +72,6 @@ public class DoctorService {
                         "Doctor not found"));
         for (Facility facility : new HashSet<>(doctor.getFacilities())) {
             facility.removeDoctor(doctor);
-            facilityRepository.save(facility);
         }
         doctorRepository.delete(doctor);
     }
